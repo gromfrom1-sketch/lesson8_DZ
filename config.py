@@ -1,10 +1,3 @@
-"""
-Спільні налаштування для всіх кроків ДЗ8: клієнт Gemini, назви моделей, embedding.
-
-Ключ береться тільки з .env (GEMINI_API_KEY). Якщо ключа немає або він
-недійсний — друкуємо зрозуміле повідомлення замість traceback.
-"""
-
 import sys
 from pathlib import Path
 
@@ -34,7 +27,6 @@ except ValueError:
 
 
 def run(main) -> None:
-    """Запускає main() і перетворює помилки API на зрозумілий текст."""
     try:
         main()
     except errors.ClientError as e:
@@ -49,7 +41,6 @@ def run(main) -> None:
 
 
 def embed(texts: list[str], task_type: str) -> np.ndarray:
-    """Повертає нормалізовані embedding-вектори (рядок = текст) розмірності EMBED_DIM."""
     resp = client.models.embed_content(
         model=EMBED_MODEL, contents=texts,
         config=types.EmbedContentConfig(task_type=task_type, output_dimensionality=EMBED_DIM))
