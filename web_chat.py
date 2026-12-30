@@ -1,18 +1,3 @@
-"""
-Веб-чат ДЗ8: обидва види пам'яті агента в одному інтерфейсі.
-
-- Короткострокова пам'ять — ковзне вікно (крок 3): у модель іде лише
-  останні N повідомлень історії, N непарне.
-- Довгострокова пам'ять — факти + embedding (крок 5): на кожне питання
-  шукаємо топ-K найближчих фактів і підставляємо їх у system instruction.
-
-Під кожною відповіддю видно, що саме потрапило в контекст: скільки
-повідомлень з вікна і які факти (з косинусною схожістю).
-
-Запуск:
-    .venv\\Scripts\\streamlit run web_chat.py
-"""
-
 import uuid
 
 import numpy as np
@@ -25,14 +10,12 @@ from step5_memory import FACTS
 st.set_page_config(page_title="Пам'ять агента — веб-чат", page_icon=":material/forum:")
 
 
-# ---------- стан ----------
-st.session_state.setdefault("messages", [])        # [{id, role, content, ctx?}]
-st.session_state.setdefault("facts", list(FACTS))  # довгострокова пам'ять
+st.session_state.setdefault("messages", [])
+st.session_state.setdefault("facts", list(FACTS))
 
 
 @st.cache_data(show_spinner="Рахую embedding фактів…")
 def fact_vectors(facts: tuple[str, ...]) -> np.ndarray:
-    """Embedding фактів рахуємо один раз на кожен набір фактів."""
     return embed(list(facts), "RETRIEVAL_DOCUMENT")
 
 
@@ -65,7 +48,6 @@ def stream_answer(visible: list[types.Content], system: str):
 
 
 def show_context(ctx: dict) -> None:
-    """Розкривний блок: що саме модель бачила на цій репліці."""
     label = f"Контекст: {ctx['visible']} з {ctx['total']} повідомлень · фактів {len(ctx['facts'])}"
     with st.expander(label, icon=":material/memory:", type="compact"):
         if ctx["facts"]:
@@ -75,7 +57,6 @@ def show_context(ctx: dict) -> None:
             st.caption("Жоден факт не пройшов поріг — пам'ять не підставлено.")
 
 
-# ---------- бічна панель ----------
 with st.sidebar:
     st.button("Новий діалог", icon=":material/edit_square:", width="stretch",
               on_click=lambda: st.session_state.update(messages=[]))
@@ -106,7 +87,6 @@ with st.sidebar:
     st.caption(f"Модель: {MODEL}")
 
 
-# ---------- чат ----------
 st.title("Пам'ять агента")
 st.caption("Ковзне вікно + пошук фактів через embedding. Персонаж — Богдан, читач видавництва.")
 
@@ -133,7 +113,7 @@ if prompt := st.chat_input("Напишіть повідомлення…", submi
             show_context(ctx)
             answer = st.write_stream(stream_answer(visible, system_prompt(found)),
                                      cursor=":primary[▍]")
-        except Exception as e:  # ключ/ліміт/мережа — показуємо, а не падаємо
+        except Exception as e:
             ctx, answer = None, f"⚠ Помилка Gemini: {e}"
             st.error(answer)
     messages.append({"id": uuid.uuid4().hex, "role": "assistant",

@@ -1,16 +1,3 @@
-"""
-Крок 5. Довгострокова пам'ять: зберегти → знайти → підставити.
-
-1. Зберегти: факти про Богдана → embedding (RETRIEVAL_DOCUMENT).
-2. Знайти:   питання → embedding (RETRIEVAL_QUERY) → топ-2 факти за косинусом.
-3. Підставити: знайдені факти йдуть у промпт, модель відповідає на їх основі.
-
-Порогу мінімальної схожості навмисно НЕМАЄ: пасткове питання показує, що
-recall() усе одно поверне 2 найближчі факти, навіть якщо вони не стосуються питання.
-
-Запуск:  python step5_memory.py
-"""
-
 import numpy as np
 
 from config import MODEL, client, embed, run
@@ -36,7 +23,6 @@ TRAP = "Який у Богдана улюблений футбольний кл�
 
 TOP_K = 2
 
-# --- зберегти ---
 FACT_VECS: np.ndarray | None = None
 
 
@@ -46,15 +32,13 @@ def remember() -> None:
     print(f"Збережено фактів у пам'яті: {len(FACTS)} (вектори {FACT_VECS.shape})\n")
 
 
-# --- знайти ---
 def recall(question: str, k: int = TOP_K) -> list[tuple[float, str]]:
     q = embed([question], "RETRIEVAL_QUERY")[0]
     scores = FACT_VECS @ q
-    top = np.argsort(scores)[::-1][:k]          # без порогу — завжди рівно k фактів
+    top = np.argsort(scores)[::-1][:k]
     return [(float(scores[i]), FACTS[i]) for i in top]
 
 
-# --- підставити ---
 def answer(question: str, facts: list[tuple[float, str]]) -> str:
     memory = "\n".join(f"- {f}" for _, f in facts)
     prompt = (f"Ти — консультант видавництва. Ось що ти пам'ятаєш про клієнта:\n{memory}\n\n"

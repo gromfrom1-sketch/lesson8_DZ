@@ -1,12 +1,3 @@
-"""
-Крок 2. Модель сама по собі stateless.
-
-Варіант А: два незалежні виклики generate_content — другий нічого не знає про перший.
-Варіант Б: client.chats.create + send_message — SDK сам пересилає всю історію.
-
-Запуск:  python step2_stateless.py
-"""
-
 from config import MODEL, client, run
 
 FACT = "Привіт! Мене звати Богдан, я постійний читач видавництва."
