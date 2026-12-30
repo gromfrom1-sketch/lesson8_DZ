@@ -15,8 +15,6 @@ from google.genai import errors, types
 
 load_dotenv(Path(__file__).with_name(".env"))
 
-# gemini-flash-latest недоступна для цього ключа (перевірено через client.models.list()),
-# тому беремо актуальну flash-lite модель.
 MODEL = "gemini-3.5-flash-lite"
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_DIM = 768
@@ -28,7 +26,6 @@ def _fail(msg: str) -> None:
 
 
 try:
-    # безкоштовний тариф часто відповідає 429/503 — SDK сам повторює запит із паузою
     client = genai.Client(http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(
         attempts=6, initial_delay=5, max_delay=60, http_status_codes=[429, 500, 503])))
 except ValueError:
@@ -57,6 +54,4 @@ def embed(texts: list[str], task_type: str) -> np.ndarray:
         model=EMBED_MODEL, contents=texts,
         config=types.EmbedContentConfig(task_type=task_type, output_dimensionality=EMBED_DIM))
     vecs = np.array([e.values for e in resp.embeddings], dtype=float)
-    # при розмірності < 3072 вектори не нормалізовані — нормалізуємо самі,
-    # тоді косинус = звичайний скалярний добуток
     return vecs / np.linalg.norm(vecs, axis=1, keepdims=True)
